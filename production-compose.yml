@@ -1,0 +1,46 @@
+services:
+  gunicorn:
+    build:
+      context: ./
+      dockerfile: gunicorn/Dockerfile
+      args:
+        USERNAME: ofogh360
+    volumes:
+      - image_predicts_storage:/home/ofogh360/data/:rw
+      - statics:/home/ofogh360/static:rw
+    environment:
+      PRODUCTION: 'localhost'
+      SECRET_KEY: secret
+      SQL_ENGINE: django.db.backends.postgresql
+      SQL_DATABASE: ofogh360
+      SQL_USER: postgres
+      SQL_PASSWORD: 123qwe
+      SQL_HOST: db
+      SQL_PORT: 5432
+      IMAGE_PREDICT_STORAGE_PATH: /home/ofogh360/data/
+    depends_on:
+      - db
+  nginx:
+    build:
+      context: ./
+      dockerfile: nginx/Dockerfile
+    volumes_from:
+      - gunicorn
+    ports:
+      - 80:80
+    depends_on:
+      - gunicorn
+  db:
+    image: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123qwe
+      POSTGRES_DB: ofogh360
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/:rw
+
+volumes:
+  postgres_data:
+  image_predicts_storage:
+  statics:
+
